@@ -1,0 +1,41 @@
+{
+  "name": "hooksmith",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reliable webhook ingestion, delivery, and replay infrastructure.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22 <26"
+  },
+  "scripts": {
+    "build": "npm run build -w @hooksmith/config && npm run build -w @hooksmith/contracts && npm run build -w @hooksmith/database && npm run build -w @hooksmith/api && npm run build -w @hooksmith/worker && npm run build -w @hooksmith/web",
+    "dev": "concurrently -n api,worker,web -c blue,magenta,green \"npm run dev -w @hooksmith/api\" \"npm run dev -w @hooksmith/worker\" \"npm run dev -w @hooksmith/web\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "infra:down": "docker compose down",
+    "infra:up": "docker compose up -d postgres redis",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:smoke": "node scripts/smoke-test.mjs",
+    "test:watch": "vitest",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:migrate": "npm run db:migrate -w @hooksmith/database",
+    "db:seed": "npm run db:seed -w @hooksmith/database"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.4.0",
+    "@vitest/coverage-v8": "^4.1.11",
+    "concurrently": "^10.0.5",
+    "eslint": "^10.9.1",
+    "prettier": "^3.9.6",
+    "tsx": "^4.23.12",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.68.0",
+    "vitest": "^4.1.11"
+  }
+}
