@@ -4,7 +4,7 @@ import {
   type DashboardEvent,
 } from '@hooksmith/contracts';
 import { db, deliveries, deliveryAttempts, events } from '@hooksmith/database';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { FastifyPluginCallback } from 'fastify';
 import { enqueueDelivery } from '../queue.js';
 
@@ -44,7 +44,7 @@ export const operationRoutes: FastifyPluginCallback = (app, _options, done) => {
               attemptCount: row.attemptCount ?? 0,
               lastError: row.lastError,
               status: row.deliveryStatus,
-              targetUrl: row.targetUrl,
+              targetUrl: new URL(row.targetUrl).origin,
               updatedAt: row.updatedAt.toISOString(),
             }
           : null,
@@ -80,20 +80,26 @@ export const operationRoutes: FastifyPluginCallback = (app, _options, done) => {
         .limit(1);
 
       if (!delivery) return reply.code(404).send({ error: 'Delivery not found.' });
-      if (delivery.status === 'queued' || delivery.status === 'processing') {
-        return reply.code(409).send({ error: 'Delivery is already in progress.' });
-      }
-
-      await db.transaction(async (transaction) => {
-        await transaction
+      const claimed = await db.transaction(async (transaction) => {
+        const [updated] = await transaction
           .update(deliveries)
           .set({ lastError: null, status: 'queued', updatedAt: new Date() })
-          .where(eq(deliveries.id, delivery.id));
+          .where(
+            and(
+              eq(deliveries.id, delivery.id),
+              inArray(deliveries.status, ['delivered', 'failed']),
+            ),
+          )
+          .returning({ id: deliveries.id });
+        if (!updated) return false;
         await transaction
           .update(events)
           .set({ status: 'queued' })
           .where(eq(events.id, delivery.eventId));
+        return true;
       });
+
+      if (!claimed) return reply.code(409).send({ error: 'Delivery is already in progress.' });
 
       await enqueueDelivery(delivery.id, 'replay');
       return reply.code(202).send({ accepted: true, deliveryId: delivery.id });

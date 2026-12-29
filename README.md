@@ -81,6 +81,10 @@ npm run dev
 
 Open the dashboard at [http://localhost:5173](http://localhost:5173). The API runs at [http://localhost:3001](http://localhost:3001).
 
+The API and Compose database ports bind to loopback. Set `WEB_ORIGIN` to the exact dashboard origin when changing the local UI port.
+
+In production, set `OPERATOR_TOKEN` to a random value of at least 32 characters. Put the dashboard behind an authenticated proxy that replaces the incoming Authorization header with `Bearer <OPERATOR_TOKEN>` on operator requests. Keep the token on the server. Production disables both demo routes. Signed ingestion keeps its own authentication. The ledger shows the destination origin, omitting the path and query.
+
 Use **Forge demo event** to send a server-side signed event through the same public ingestion route used by an external provider. The seeded receiver verifies Hooksmith's outbound signature before accepting delivery.
 
 ### Send a signed event directly

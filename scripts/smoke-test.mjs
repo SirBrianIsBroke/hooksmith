@@ -30,6 +30,13 @@ await waitFor(
   'Hooksmith API did not become ready.',
 );
 
+const foreign = await request('/v1/events', { headers: { origin: 'https://other.example' } });
+if (foreign.status !== 403) throw new Error('Unexpected dashboard origin was accepted.');
+const ledger = await request('/v1/events', {
+  headers: { origin: process.env.WEB_ORIGIN ?? 'http://localhost:5173' },
+});
+if (ledger.status !== 200) throw new Error('Dashboard origin was rejected.');
+
 const externalId = `smoke_${randomUUID()}`;
 const payload = JSON.stringify({ accountId: 'acct_smoke', amount: 14_200, currency: 'usd' });
 const signature = `sha256=${createHmac('sha256', endpointSecret).update(payload).digest('hex')}`;

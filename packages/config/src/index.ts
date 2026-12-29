@@ -9,6 +9,7 @@ const booleanFromString = z
 const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   API_PORT: z.coerce.number().int().positive().default(3001),
+  OPERATOR_TOKEN: z.string().trim().min(32).optional(),
   WEB_ORIGIN: z.string().url().default('http://localhost:5173'),
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().url(),

@@ -17,7 +17,7 @@ process.once('SIGINT', () => void shutdown('SIGINT'));
 process.once('SIGTERM', () => void shutdown('SIGTERM'));
 
 try {
-  await app.listen({ host: '0.0.0.0', port: env.API_PORT });
+  await app.listen({ host: '127.0.0.1', port: env.API_PORT });
 } catch (error) {
   app.log.error(error);
   process.exitCode = 1;
